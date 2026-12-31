@@ -3,7 +3,7 @@ name = "teleyear"
 version = "0.1.0"
 description = "Личные итоги года в Telegram: локальный отчёт без отправки данных наружу"
 requires-python = ">=3.12"
-dependencies = ["telethon>=1.36,<2", "emoji>=2.10,<3", "tzdata", "flet==0.28.3"]
+dependencies = ["telethon==1.46.0", "emoji==2.16.0", "tzdata", "flet==0.28.3"]
 [project.optional-dependencies]
 dev = ["pytest"]
 [build-system]
