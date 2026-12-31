@@ -63,7 +63,9 @@ jobs:
           if-no-files-found: error
 
   build-windows:
-    runs-on: windows-latest
+    # Flutter 3.29 (используется Flet 0.28.3) поддерживает Visual Studio 2022,
+    # а windows-latest теперь поставляется с Visual Studio 2026.
+    runs-on: windows-2022
     env:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
