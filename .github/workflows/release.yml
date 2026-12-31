@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+  FLET_CLI_NO_RICH_OUTPUT: "1"
+
 jobs:
   build-linux:
     runs-on: ubuntu-latest
@@ -45,6 +50,9 @@ jobs:
       - name: Run tests
         run: python -m pytest -q
       - name: Build Linux package
+        env:
+          CFLAGS: "-Wno-macro-redefined"
+          CXXFLAGS: "-Wno-macro-redefined"
         run: flet build linux --output dist/linux
       - name: Archive Linux build
         run: tar -czf TeleYear-Linux-x86_64.tar.gz -C dist/linux .
