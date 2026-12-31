@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Персональный годовой обзор Telegram — TeleYear.">
+  <title>Твой год в Telegram — TeleYear</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --color-bg: #0b1020;
+      --color-surface: #141b2e;
+      --color-surface-raised: #1b2540;
+      --color-text: #f5f7ff;
+      --color-muted: #a9b2c7;
+      --color-primary: #8b7cff;
+      --color-secondary: #42d6cc;
+      --color-accent: #ff936f;
+      --color-border: #ffffff1a;
+      --shadow: 0 18px 60px rgba(0,0,0,.22);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --content: 1120px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    button, select, input { font: inherit; }
+    button, select, input[type="color"] { touch-action: manipulation; }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid var(--color-secondary);
+      outline-offset: 3px;
+    }
+    a { color: inherit; }
+    .page-shell { min-height: 100vh; }
+    .top-progress { position: fixed; z-index: 50; inset: 0 0 auto; height: 3px; background: transparent; }
+    .top-progress > span { display: block; width: 0; height: 100%; background: linear-gradient(90deg,var(--color-primary),var(--color-secondary),var(--color-accent)); transition: width .12s linear; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      border-bottom: 1px solid var(--color-border);
+      background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+      backdrop-filter: blur(18px);
+    }
+    .topbar-inner { width: min(var(--content), calc(100% - 40px)); margin: 0 auto; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; letter-spacing: -.04em; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg,var(--color-primary),var(--color-secondary)); box-shadow: 0 6px 24px color-mix(in srgb,var(--color-primary) 34%,transparent); }
+    .brand-name { font-size: 17px; }
+    .top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+    .control, .select-control, .privacy-button, .print-button {
+      min-height: 38px; border: 1px solid var(--color-border); border-radius: 999px;
+      color: var(--color-text); background: var(--color-surface); padding: 7px 13px;
+      font-size: 12px; font-weight: 700; letter-spacing: .01em;
+    }
+    .select-control { padding-right: 28px; cursor: pointer; max-width: 155px; }
+    .privacy-button, .print-button { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    .control-label { color: var(--color-muted); font-size: 11px; font-weight: 700; }
+    .button-short { display: none; }
+    .color-control { width: 30px; height: 30px; border: 0; padding: 0; background: transparent; cursor: pointer; }
+    .color-control::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-control::-webkit-color-swatch { border: 2px solid var(--color-border); border-radius: 50%; }
+    .hero {
+      position: relative; isolation: isolate; overflow: hidden;
+      min-height: 610px; display: flex; align-items: center;
+      border-bottom: 1px solid var(--color-border);
+      background:
+        radial-gradient(ellipse at 76% 28%, color-mix(in srgb,var(--color-primary) 27%,transparent), transparent 36%),
+        radial-gradient(ellipse at 20% 85%, color-mix(in srgb,var(--color-secondary) 15%,transparent), transparent 34%),
+        var(--color-bg);
+    }
+    .hero::before, .hero::after { content: ""; position: absolute; z-index: -1; border: 1px solid color-mix(in srgb,var(--color-primary) 35%,transparent); border-radius: 50%; transform: rotate(-24deg); pointer-events: none; }
+    .hero::before { width: 560px; height: 220px; right: -90px; top: 95px; }
+    .hero::after { width: 680px; height: 300px; right: -130px; top: 70px; border-color: color-mix(in srgb,var(--color-secondary) 22%,transparent); }
+    .hero-inner { width: min(var(--content), calc(100% - 40px)); margin: 0 auto; padding: 92px 0 104px; position: relative; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--color-secondary); font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+    .hero h1 { max-width: 780px; margin: 22px 0 20px; font-size: clamp(54px, 9vw, 104px); line-height: .96; letter-spacing: -.075em; font-weight: 850; }
+    .hero h1 span { display: block; color: var(--color-primary); }
+    .hero-lead { max-width: 590px; margin: 0; color: var(--color-muted); font-size: clamp(16px, 2vw, 20px); line-height: 1.6; }
+    .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 34px; }
+    .year-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; padding: 10px 17px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); font-size: 15px; font-weight: 800; }
+    .local-note { max-width: 300px; color: var(--color-muted); font-size: 11px; line-height: 1.45; }
+    .hero-art { position: absolute; right: 4%; top: 50%; width: min(35vw, 390px); aspect-ratio: 1; transform: translateY(-48%); pointer-events: none; opacity: .95; }
+    .orb { position: absolute; inset: 13%; border-radius: 42% 58% 61% 39% / 45% 42% 58% 55%; background: linear-gradient(140deg,var(--color-primary),color-mix(in srgb,var(--color-secondary) 74%,var(--color-primary))); filter: drop-shadow(0 30px 80px color-mix(in srgb,var(--color-primary) 28%,transparent)); animation: drift 12s ease-in-out infinite alternate; }
+    .orb::before, .orb::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; inset: -12%; transform: rotate(25deg) scaleY(.42); }
+    .orb::after { inset: -25%; transform: rotate(-35deg) scaleY(.58); border-color: color-mix(in srgb,var(--color-secondary) 60%,transparent); }
+    .orb-core { position: absolute; inset: 38%; border-radius: 50%; background: color-mix(in srgb,var(--color-bg) 82%,transparent); box-shadow: 0 0 0 16px rgba(255,255,255,.12), 0 0 70px rgba(255,255,255,.24); }
+    .orb-dot { position: absolute; width: 18px; height: 18px; top: 16%; right: 10%; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 30px var(--color-accent); }
+    @keyframes drift { from { transform: rotate(-10deg) translateY(-5px); } to { transform: rotate(12deg) translateY(12px); } }
+    .container { width: min(var(--content), calc(100% - 40px)); margin: 0 auto; }
+    .story-nav { display: flex; gap: 8px; overflow-x: auto; padding: 18px 0; scrollbar-width: thin; border-bottom: 1px solid var(--color-border); }
+    .story-nav a { flex: 0 0 auto; text-decoration: none; color: var(--color-muted); border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 700; transition: color .2s,border-color .2s,background .2s; }
+    .story-nav a:hover, .story-nav a:focus-visible { color: var(--color-text); border-color: var(--color-primary); background: var(--color-surface-raised); }
+    .story-section { padding: 84px 0; border-bottom: 1px solid var(--color-border); scroll-margin-top: 86px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
+    .section-kicker { color: var(--color-primary); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .section-head h2 { margin: 8px 0 0; font-size: clamp(34px,5vw,58px); line-height: 1.02; letter-spacing: -.06em; }
+    .section-subtitle { max-width: 410px; margin: 0; color: var(--color-muted); font-size: 13px; }
+    .card-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; }
+    .metric-card, .panel, .list-card, .record-card { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow); }
+    .metric-card { min-height: 175px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+    .metric-card::after { content: ""; position: absolute; width: 100px; height: 100px; right: -42px; bottom: -45px; border-radius: 50%; background: var(--color-primary); opacity: .11; filter: blur(2px); }
+    .metric-label { color: var(--color-muted); font-size: 12px; line-height: 1.35; }
+    .metric-value { font-size: clamp(28px,3.3vw,43px); line-height: 1.05; letter-spacing: -.055em; font-weight: 850; overflow-wrap: anywhere; }
+    .metric-index { color: var(--color-secondary); font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+    .note { padding: 14px 17px; margin: 20px 0 0; border: 1px solid var(--color-border); border-left: 3px solid var(--color-secondary); border-radius: 12px; background: var(--color-surface); color: var(--color-muted); font-size: 12px; }
+    .note strong { color: var(--color-text); }
+    .two-col { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; }
+    .panel { min-width: 0; padding: 24px; }
+    .panel h3 { margin: 0 0 5px; font-size: 17px; letter-spacing: -.025em; }
+    .panel-caption { margin: 0 0 22px; color: var(--color-muted); font-size: 11px; }
+    .heatmap-wrap { overflow-x: auto; padding-bottom: 7px; }
+    .heatmap-months { display: grid; grid-template-columns: repeat(12,1fr); min-width: 620px; margin: 0 0 8px 30px; color: var(--color-muted); font-size: 10px; }
+    .heatmap-grid { display: grid; grid-template-rows: repeat(7, 11px); grid-auto-columns: 11px; grid-auto-flow: column; gap: 4px; width: max-content; min-width: 100%; }
+    .heat-cell { width: 11px; height: 11px; border-radius: 3px; background: var(--color-surface-raised); border: 1px solid transparent; padding: 0; }
+    .heat-cell[data-level="1"] { background: color-mix(in srgb,var(--color-primary) 32%,var(--color-surface-raised)); }
+    .heat-cell[data-level="2"] { background: color-mix(in srgb,var(--color-primary) 55%,var(--color-surface-raised)); }
+    .heat-cell[data-level="3"] { background: color-mix(in srgb,var(--color-primary) 76%,var(--color-surface-raised)); }
+    .heat-cell[data-level="4"] { background: var(--color-primary); }
+    .heat-cell.uncovered { background: repeating-linear-gradient(135deg,var(--color-surface-raised),var(--color-surface-raised) 2px,var(--color-border) 2px,var(--color-border) 4px); border-color: var(--color-border); }
+    .heat-legend { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 14px; color: var(--color-muted); font-size: 10px; }
+    .heat-legend .heat-cell { display: inline-block; }
+    .chart-list { display: grid; gap: 13px; }
+    .chart-row { display: grid; grid-template-columns: minmax(66px,110px) 1fr auto; align-items: center; gap: 11px; }
+    .chart-label { color: var(--color-muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chart-track { height: 9px; overflow: hidden; border-radius: 999px; background: var(--color-surface-raised); }
+    .chart-fill { height: 100%; min-width: 0; border-radius: inherit; background: linear-gradient(90deg,var(--color-primary),var(--color-secondary)); }
+    .chart-value { min-width: 42px; text-align: right; font-size: 11px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .chart-list.compact { gap: 10px; }
+    .chart-list.compact .chart-row { grid-template-columns: minmax(60px,85px) 1fr auto; gap: 8px; }
+    .activity-kpis { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 16px; }
+    .mini-kpi { padding: 14px; border-radius: 14px; background: var(--color-surface-raised); }
+    .mini-kpi strong { display: block; font-size: 24px; letter-spacing: -.04em; line-height: 1.1; }
+    .mini-kpi span { display: block; margin-top: 5px; color: var(--color-muted); font-size: 10px; }
+    .weekday-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px; }
+    .weekday-cell { text-align: center; padding: 12px 4px; border-radius: 12px; background: var(--color-surface-raised); }
+    .weekday-cell span { display: block; color: var(--color-muted); font-size: 10px; }
+    .weekday-cell strong { display: block; margin-top: 5px; font-size: 15px; }
+    .people-layout { display: grid; grid-template-columns: .82fr 1.18fr; gap: 14px; }
+    .spotlight { min-height: 260px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(145deg,color-mix(in srgb,var(--color-primary) 19%,var(--color-surface)),var(--color-surface)); }
+    .spotlight-label { color: var(--color-secondary); font-size: 10px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .spotlight-name { margin: 24px 0 8px; font-size: clamp(26px,4vw,42px); line-height: 1.05; letter-spacing: -.05em; overflow-wrap: anywhere; }
+    .spotlight-total { color: var(--color-muted); font-size: 12px; }
+    .split-bar { display: flex; height: 8px; margin-top: 18px; overflow: hidden; border-radius: 999px; background: var(--color-surface-raised); }
+    .split-sent { background: var(--color-primary); }
+    .split-received { background: var(--color-secondary); }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px; color: var(--color-muted); font-size: 10px; }
+    .legend-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--color-primary); }
+    .legend-dot.received { background: var(--color-secondary); }
+    .rank-list { display: grid; gap: 10px; }
+    .rank-item { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 13px; border-radius: 14px; background: var(--color-surface-raised); }
+    .rank-number { color: var(--color-muted); font-size: 11px; font-weight: 800; }
+    .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 750; }
+    .rank-detail { color: var(--color-muted); font-size: 10px; white-space: nowrap; }
+    .group-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .group-card { padding: 20px; }
+    .group-card .group-name { margin: 0 0 16px; font-size: 15px; font-weight: 750; overflow-wrap: anywhere; }
+    .group-card .group-count { font-size: 30px; line-height: 1; font-weight: 850; letter-spacing: -.05em; }
+    .group-card .group-label { color: var(--color-muted); font-size: 10px; }
+    .group-share { display: flex; align-items: center; gap: 9px; margin-top: 16px; }
+    .group-share .chart-track { flex: 1; }
+    .group-share span { color: var(--color-muted); font-size: 10px; white-space: nowrap; }
+    .media-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+    .media-card { padding: 20px; min-height: 145px; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-surface); }
+    .media-icon { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 18px; border-radius: 11px; background: var(--color-surface-raised); color: var(--color-secondary); font-size: 17px; }
+    .media-count { font-size: 29px; font-weight: 850; line-height: 1; letter-spacing: -.05em; }
+    .media-label { margin-top: 7px; color: var(--color-muted); font-size: 11px; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; }
+    .emoji-card { min-height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+    .emoji-symbol { font-size: clamp(29px,5vw,45px); line-height: 1.2; }
+    .emoji-count { font-size: 19px; font-weight: 850; letter-spacing: -.04em; }
+    .emoji-rank { color: var(--color-muted); font-size: 10px; }
+    .records-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .record-card { min-height: 155px; padding: 22px; }
+    .record-card .record-value { display: block; margin: 19px 0 6px; font-size: clamp(24px,3.3vw,36px); line-height: 1.05; letter-spacing: -.05em; font-weight: 850; overflow-wrap: anywhere; }
+    .record-card .record-label { color: var(--color-muted); font-size: 11px; }
+    .record-card .record-index { color: var(--color-secondary); font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+    .final-card { position: relative; overflow: hidden; padding: clamp(28px,6vw,62px); border-radius: 30px; border: 1px solid var(--color-border); background: radial-gradient(circle at 92% 12%,color-mix(in srgb,var(--color-primary) 28%,transparent),transparent 34%),linear-gradient(135deg,var(--color-surface),var(--color-bg)); }
+    .final-card h2 { max-width: 760px; margin: 15px 0 25px; font-size: clamp(40px,7vw,76px); line-height: .98; letter-spacing: -.07em; }
+    .final-card h2 span { color: var(--color-primary); }
+    .final-stat { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+    .final-stat strong { font-size: clamp(34px,5vw,56px); letter-spacing: -.06em; }
+    .final-stat span { color: var(--color-muted); font-size: 12px; }
+    .final-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+    .final-meta span { padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-muted); font-size: 10px; }
+    .footer { padding: 28px 0 40px; color: var(--color-muted); font-size: 10px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .back-top { display: inline-flex; align-items: center; gap: 7px; color: var(--color-text); text-decoration: none; font-size: 11px; font-weight: 750; }
+    .empty-state { display: none; padding: 22px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-muted); }
+    .error-screen { min-height: 100vh; display: grid; place-items: center; padding: 30px 20px; background: var(--color-bg); }
+    .error-card { width: min(560px,100%); padding: 32px; border: 1px solid var(--color-border); border-radius: 22px; background: var(--color-surface); }
+    .error-card h1 { margin: 0 0 10px; font-size: 26px; letter-spacing: -.04em; }
+    .error-card p { color: var(--color-muted); font-size: 13px; }
+    .error-code { display: block; margin-top: 18px; padding: 12px; border-radius: 10px; background: var(--color-surface-raised); color: var(--color-secondary); font: 11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      .hero-art { right: -5%; width: 37vw; opacity: .52; }
+      .card-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .media-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .records-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { width: calc(100% - 28px); min-height: 60px; gap: 8px; }
+      .brand-name { font-size: 15px; }
+      .top-actions { gap: 6px; }
+      .control-label { display: none; }
+      .select-control { max-width: 112px; min-height: 35px; padding: 6px 23px 6px 10px; font-size: 10px; }
+      .privacy-button, .print-button { min-height: 35px; padding: 6px 10px; font-size: 10px; }
+      .privacy-button .button-long, .print-button .button-long { display: none; }
+      .privacy-button .button-short, .print-button .button-short { display: inline; }
+      .hero { min-height: 560px; }
+      .hero-inner, .container { width: calc(100% - 32px); }
+      .hero-inner { padding: 78px 0 74px; }
+      .hero h1 { max-width: 520px; font-size: clamp(50px,15vw,78px); }
+      .hero-art { width: 250px; right: -100px; top: 68%; opacity: .30; }
+      .hero-lead { max-width: 420px; font-size: 15px; }
+      .local-note { max-width: 240px; }
+      .story-nav { margin: 0 -16px; padding: 14px 16px; }
+      .story-section { padding: 62px 0; }
+      .section-head { display: block; margin-bottom: 22px; }
+      .section-subtitle { margin-top: 12px; }
+      .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+      .metric-card { min-height: 145px; padding: 16px; }
+      .metric-value { font-size: clamp(27px,8vw,36px); }
+      .panel { padding: 17px; }
+      .heatmap-grid { grid-template-rows: repeat(7,9px); grid-auto-columns: 9px; gap: 3px; }
+      .heat-cell { width: 9px; height: 9px; border-radius: 2px; }
+      .people-layout { grid-template-columns: 1fr; }
+      .spotlight { min-height: 220px; }
+      .group-grid { grid-template-columns: 1fr; }
+      .media-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+      .media-card { min-height: 130px; padding: 16px; }
+      .emoji-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+      .emoji-card { min-height: 116px; }
+      .records-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+      .record-card { min-height: 140px; padding: 16px; }
+      .record-card .record-value { font-size: 26px; }
+      .weekday-grid { gap: 4px; }
+      .weekday-cell { padding: 9px 2px; }
+      .weekday-cell strong { font-size: 12px; }
+      .chart-row { grid-template-columns: 60px 1fr auto; gap: 7px; }
+      .chart-label { font-size: 10px; }
+      .chart-value { min-width: 33px; font-size: 10px; }
+      .final-card { border-radius: 22px; }
+    }
+    @media (max-width: 380px) {
+      .brand-mark { width: 27px; height: 27px; }
+      .select-control { max-width: 98px; }
+      .card-grid { grid-template-columns: 1fr 1fr; }
+      .metric-card { min-height: 132px; }
+      .rank-item { grid-template-columns: 20px minmax(0,1fr); }
+      .rank-detail { grid-column: 2; }
+      .records-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media print {
+      :root { color-scheme: light; --color-bg:#fff; --color-surface:#fff; --color-surface-raised:#f2f4f8; --color-text:#172033; --color-muted:#596579; --color-border:#d8deea; }
+      html, body { background: #fff !important; color: #172033 !important; font-size: 10pt; }
+      .top-progress, .topbar, .story-nav, .back-top, .hero-art { display: none !important; }
+      .hero { min-height: auto; page-break-after: avoid; background: #fff !important; }
+      .hero-inner { padding: 25mm 0 15mm; }
+      .hero h1 span, .section-kicker, .eyebrow { color: #5145b8 !important; }
+      .story-section { padding: 12mm 0; break-inside: avoid; }
+      .metric-card, .panel, .list-card, .record-card, .media-card, .emoji-card, .final-card { box-shadow: none; break-inside: avoid; background: #fff !important; border-color: #d8deea !important; }
+      .final-card { background: #f7f8fc !important; }
+      .note { background: #f7f8fc !important; }
+      .heatmap-wrap { overflow: visible; }
+      .heatmap-grid { gap: 2px; grid-auto-columns: 8px; grid-template-rows: repeat(7,8px); }
+      .heat-cell { width: 8px; height: 8px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .chart-fill, .heat-cell, .legend-dot, .media-icon { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .container, .hero-inner, .topbar-inner { width: 100%; }
+      a { text-decoration: none; }
+      .footer { padding-top: 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <div id="errorState" class="error-screen" hidden>
+    <div class="error-card" role="alert">
+      <h1 id="errorTitle">Не удалось открыть отчёт</h1>
+      <p id="errorMessage">Встроенные данные отсутствуют или имеют неподдерживаемый формат.</p>
+      <code class="error-code" id="errorDetail"></code>
+    </div>
+  </div>
+
+  <div id="appShell" class="page-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top" aria-label="TeleYear — наверх">
+          <span class="brand-mark" aria-hidden="true">t.</span>
+          <span class="brand-name">TeleYear</span>
+        </a>
+        <div class="top-actions" aria-label="Настройки отчёта">
+          <label class="sr-only" for="themeSelect">Цветовая тема</label>
+          <select class="select-control" id="themeSelect" title="Цветовая тема">
+            <option value="auto">Авто · моя тема</option>
+            <option value="midnight">Midnight</option>
+            <option value="ocean">Ocean</option>
+            <option value="sunset">Sunset</option>
+            <option value="forest">Forest</option>
+            <option value="mono">Mono</option>
+            <option value="light">Light</option>
+            <option value="custom">Свой цвет</option>
+          </select>
+          <label class="sr-only" for="customColor">Основной цвет</label>
+          <input class="color-control" id="customColor" type="color" value="#8b7cff" title="Выбрать основной цвет" aria-label="Выбрать основной цвет" hidden>
+          <button class="privacy-button" id="privacyToggle" type="button" aria-pressed="false" title="Скрыть имена и названия">
+            <span aria-hidden="true">◉</span><span class="button-long">Скрыть имена</span><span class="button-short">Анонимно</span>
+          </button>
+          <button class="print-button" id="printButton" type="button" title="Печать или сохранение в PDF">
+            <span aria-hidden="true">↗</span><span class="button-long">Печать / PDF</span><span class="button-short">PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-inner">
+          <div class="eyebrow">Твой личный цифровой год</div>
+          <h1 id="heroTitle">Твой год <span>в Telegram</span></h1>
+          <p class="hero-lead">Год общения, привычек и маленьких цифровых историй — в одной странице.</p>
+          <div class="hero-meta">
+            <span class="year-pill" id="reportYear">—</span>
+            <span class="local-note">Статистика собрана локально из доступной истории аккаунта. Этот файл не отправляет данные в интернет.</span>
+          </div>
+          <div id="coverageHero" class="note" hidden></div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="orb"><div class="orb-core"></div></div><span class="orb-dot"></span></div>
+      </section>
+
+      <div class="container">
+        <nav class="story-nav" id="storyNav" aria-label="Разделы годового отчёта">
+          <a href="#overview">В цифрах</a>
+          <a href="#heatmap">Карта активности</a>
+          <a href="#activity">Ритм года</a>
+          <a href="#people">Люди</a>
+          <a href="#groups">Группы</a>
+          <a href="#media">Медиа</a>
+          <a href="#language">Эмодзи</a>
+          <a href="#records">Рекорды</a>
+        </nav>
+      </div>
+
+      <section class="story-section" id="overview" aria-labelledby="overviewTitle">
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-kicker">01 / Год в цифрах</div><h2 id="overviewTitle">Цифры, за которыми — год</h2></div>
+            <p class="section-subtitle">Сообщения, найденные в доступной истории за выбранный год. Это не обязательно вся история аккаунта.</p>
+          </div>
+          <div class="card-grid" id="overviewCards"></div>
+          <div class="note" id="overviewNote">Показатели отражают только данные, доступные приложению при сборе отчёта.</div>
+        </div>
+      </section>
+
+      <section class="story-section" id="heatmap" aria-labelledby="heatmapTitle" hidden>
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-kicker">02 / Карта активности</div><h2 id="heatmapTitle">Каждый день — свой след</h2></div>
+            <p class="section-subtitle">Интенсивность показывает количество отправленных сообщений по дням.</p>
+          </div>
+          <div class="panel">
+            <h3>Твоя активность по календарю</h3>
+            <p class="panel-caption">Один квадрат — один календарный день. Наведи курсор или выбери день, чтобы увидеть значение.</p>
+            <div class="heatmap-wrap"><div class="heatmap-months" id="heatmapMonths" aria-hidden="true"></div><div class="heatmap-grid" id="heatmapGrid" role="group" aria-label="Календарь ежедневной активности"></div></div>
+            <div class="heat-legend"><span>Меньше</span><i class="heat-cell" data-level="0"></i><i class="heat-cell" data-level="1"></i><i class="heat-cell" data-level="2"></i><i class="heat-cell" data-level="3"></i><i class="heat-cell" data-level="4"></i><span>Больше</span><span style="margin-left:10px">▧ нет полного покрытия</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="story-section" id="activity" aria-labelledby="activityTitle" hidden>
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-kicker">03 / Когда ты был активен</div><h2 id="activityTitle">У года был свой ритм</h2></div>
+            <p class="section-subtitle">Графики показывают исходящие сообщения, если подпись не указывает иное.</p>
+          </div>
+          <div class="two-col">
+            <article class="panel" id="monthlyPanel" hidden><h3>По месяцам</h3><p class="panel-caption">Отправленные сообщения</p><div id="monthlyChart" class="chart-list"></div></article>
+            <article class="panel" id="hourPanel" hidden><h3>По времени суток</h3><p class="panel-caption">Отправленные сообщения · местное время отчёта</p><div id="hourChart" class="chart-list compact"></div></article>
+            <article class="panel" id="weekdayPanel" hidden><h3>По дням недели</h3><p class="panel-caption">Отправленные сообщения · понедельник — воскресенье</p><div id="weekdayChart" class="weekday-grid"></div></article>
+            <article class="panel" id="activityRecordsPanel" hidden><h3>Точки притяжения</h3><p class="panel-caption">Самые заметные моменты активности</p><div id="activityKpis" class="activity-kpis"></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="story-section" id="people" aria-labelledby="peopleTitle" hidden>
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-kicker">04 / Люди года</div><h2 id="peopleTitle">Диалоги, которые звучали чаще</h2></div>
+            <p class="section-subtitle">Рейтинг составлен по общему количеству сообщений в диалоге: исходящих и входящих.</p>
+          </div>
+          <div class="people-layout">
+            <article class="panel spotlight" id="topPerson" hidden></article>
+            <article class="panel" id="peopleRankPanel"><h3>Топ собеседников</h3><p class="panel-caption">Сообщения в каждом диалоге</p><div class="rank-list" id="peopleRank"></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="story-section" id="groups" aria-labelledby="groupsTitle" hidden>
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-kicker">05 / Группы и сообщества</div><h2 id="groupsTitle">Твои разговоры в сообществах</h2></div>
+            <p class="section-subtitle">Здесь учитываются твои сообщения. Общий трафик группы показывается отдельно, только если он известен.</p>
+          </div>
+          <div class="group-grid" id="groupGrid"></div>
+        </div>
+      </section>
+
+      <section class="story-section" id="media" aria-labelledby="mediaTitle" hidden>
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-kicker">06 / Медиа года</div><h2 id="mediaTitle">Не только слова</h2></div>
+            <p class="section-subtitle">Показаны только типы медиа, которые приложение смогло классифицировать.</p>
+          </div>
+          <div class="media-grid" id="mediaGrid"></div>
+          <div class="note" id="voiceNote" hidden>Длительность голосовых сообщений не была собрана, поэтому здесь показано только их количество.</div>
+        </div>
+      </section>
+
+      <section class="story-section" id="language" aria-labelledby="languageTitle" hidden>
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-kicker">07 / Эмодзи и стикеры</div><h2 id="languageTitle">Небольшой язык реакций</h2></div>
+            <p class="section-subtitle">Топ эмодзи найден в текстовом содержимом исходящих сообщений. Содержимое личных сообщений не показывается.</p>
+          </div>
+          <div class="emoji-grid" id="emojiGrid"></div>
+          <p class="note">Подсчёт основан на доступном текстовом содержимом сообщений и метаданных, а не на скрытой семантике. Общий счётчик всех найденных эмодзи в контракте данных не предусмотрен.</p>
+        </div>
+      </section>
+
+      <section class="story-section" id="records" aria-labelledby="recordsTitle" hidden>
+        <div class="container">
+          <div class="section-head">
+            <div><div class="section-kicker">08 / Рекорды года</div><h2 id="recordsTitle">Моменты на максимуме</h2></div>
+            <p class="section-subtitle">Только рекорды, для которых в отчёте есть рассчитанные данные.</p>
+          </div>
+          <div class="records-grid" id="recordsGrid"></div>
+        </div>
+      </section>
+
+      <section class="story-section" id="final" aria-labelledby="finalTitle">
+        <div class="container">
+          <div class="final-card">
+            <div class="eyebrow">TeleYear / Итог</div>
+            <h2 id="finalTitle">Вот каким был твой Telegram в <span id="finalYear">—</span></h2>
+            <div class="final-stat"><strong id="finalSent">—</strong><span>отправленных сообщений<br>в доступной истории</span></div>
+            <div class="final-meta"><span id="finalTheme">Тема · Авто</span><span id="finalCoverage">Покрытие · Полное</span><span>Локальный HTML-отчёт</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>TeleYear · Персональный годовой обзор · <span id="footerYear">—</span></span>
+        <a class="back-top" href="#top">Наверх ↑</a>
+        <span>Данные остаются в этом файле и не отправляются в сеть.</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Python generator: replace the data payload below with safely serialized JSON. -->
+  <script id="year-review-data" type="application/json">__YEAR_REVIEW_DATA_JSON__</script>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const numberFormat = new Intl.NumberFormat('ru-RU');
+    const monthNames = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+    const weekdayNames = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    const mediaTypes = [
+      ['photos','Фото','▧'],['videos','Видео','▶'],['voice_messages','Голосовые','◖'],
+      ['video_messages','Кружочки','◉'],['files','Файлы','↧'],['stickers','Стикеры','✳'],['gifs','GIF / анимации','∞']
+    ];
+    const palettes = {
+      midnight: {background:'#0B1020',surface:'#141B2E',surface_raised:'#1B2540',text:'#F5F7FF',muted:'#A9B2C7',primary:'#8B7CFF',secondary:'#42D6CC',accent:'#FF936F',border:'#FFFFFF1A'},
+      ocean: {background:'#071923',surface:'#0D2634',surface_raised:'#13384A',text:'#EAFBFF',muted:'#9CBBC5',primary:'#36B7D5',secondary:'#58E0C1',accent:'#70A7FF',border:'#FFFFFF1A'},
+      sunset: {background:'#1D101A',surface:'#2A1724',surface_raised:'#3A2030',text:'#FFF4F0',muted:'#D1AEB8',primary:'#FF806E',secondary:'#F6B65B',accent:'#D88BFF',border:'#FFFFFF1A'},
+      forest: {background:'#0D1915',surface:'#14251E',surface_raised:'#1B3429',text:'#EEF8F1',muted:'#A7C1B0',primary:'#71C99A',secondary:'#A8D76A',accent:'#E8B56A',border:'#FFFFFF1A'},
+      mono: {background:'#111111',surface:'#1B1B1B',surface_raised:'#292929',text:'#F4F4F4',muted:'#B6B6B6',primary:'#FFFFFF',secondary:'#BDBDBD',accent:'#888888',border:'#FFFFFF24'},
+      light: {background:'#F5F7FA',surface:'#FFFFFF',surface_raised:'#EDF1F7',text:'#172033',muted:'#647084',primary:'#5856D6',secondary:'#128C88',accent:'#E06C4F',border:'#18233A1A'}
+    };
+    const colorKeys = ['background','surface','surface_raised','text','muted','primary','secondary','accent','border'];
+    let reportData = null;
+    let baseTheme = null;
+    let currentThemeLabel = 'Авто';
+    let isAnonymized = false;
+
+    function fail(title, message, detail = '') {
+      $('#appShell').hidden = true;
+      $('#errorState').hidden = false;
+      $('#errorTitle').textContent = title;
+      $('#errorMessage').textContent = message;
+      $('#errorDetail').textContent = detail;
+      $('#errorDetail').hidden = !detail;
+    }
+    function safe(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function fmt(value) {
+      return value === null || value === undefined ? '—' : numberFormat.format(value);
+    }
+    function dateObject(value) {
+      if (typeof value !== 'string') return null;
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      if (!match) return null;
+      return new Date(Number(match[1]), Number(match[2])-1, Number(match[3]));
+    }
+    function fmtDate(value, options = {}) {
+      const date = dateObject(value);
+      return date ? new Intl.DateTimeFormat('ru-RU', options).format(date) : '—';
+    }
+    function fmtHour(hour) { return `${String(hour).padStart(2,'0')}:00`; }
+    function clamp(value,min,max) { return Math.max(min,Math.min(max,value)); }
+    function setTheme(colors, label) {
+      if (!colors || colorKeys.some(key => typeof colors[key] !== 'string')) return;
+      const root = document.documentElement;
+      const cssNames = {background:'--color-bg',surface:'--color-surface',surface_raised:'--color-surface-raised',text:'--color-text',muted:'--color-muted',primary:'--color-primary',secondary:'--color-secondary',accent:'--color-accent',border:'--color-border'};
+      for (const key of colorKeys) root.style.setProperty(cssNames[key], colors[key]);
+      const light = relativeLuminance(colors.background) > .55;
+      root.style.colorScheme = light ? 'light' : 'dark';
+      currentThemeLabel = label;
+      $('#finalTheme').textContent = `Тема · ${label}`;
+    }
+    function hexToRgb(hex) {
+      const clean = String(hex).replace('#','').slice(0,6);
+      if (!/^[0-9a-f]{6}$/i.test(clean)) return {r:139,g:124,b:255};
+      return {r:parseInt(clean.slice(0,2),16),g:parseInt(clean.slice(2,4),16),b:parseInt(clean.slice(4,6),16)};
+    }
+    function relativeLuminance(hex) {
+      const {r,g,b} = hexToRgb(hex);
+      const channel = v => { v /= 255; return v <= .04045 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); };
+      return .2126*channel(r)+.7152*channel(g)+.0722*channel(b);
+    }
+    function rgbHex({r,g,b}) { return '#'+[r,g,b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+    function blend(a,b,ratio) {
+      const x=hexToRgb(a), y=hexToRgb(b);
+      return rgbHex({r:x.r*(1-ratio)+y.r*ratio,g:x.g*(1-ratio)+y.g*ratio,b:x.b*(1-ratio)+y.b*ratio});
+    }
+    function customPalette(primary) {
+      const p = primary.toUpperCase();
+      const dark = {background:'#101321',surface:'#191E31',surface_raised:'#252C43',text:'#F7F8FC',muted:'#B6BDCF',primary:p,secondary:blend(p,'#42D6CC',.48),accent:blend(p,'#FF936F',.48),border:'#FFFFFF1A'};
+      const light = {background:'#F5F7FA',surface:'#FFFFFF',surface_raised:'#E9EDF5',text:'#172033',muted:'#5F6B80',primary:p,secondary:blend(p,'#128C88',.35),accent:blend(p,'#E06C4F',.4),border:'#18233A1A'};
+      const contrastText = relativeLuminance(p) > .38 ? '#172033' : '#FFFFFF';
+      dark.text = '#F7F8FC'; dark.muted = '#B6BDCF';
+      light.text = '#172033'; light.muted = '#5F6B80';
+      // The report's custom swatch changes only its local display palette; source stats remain untouched.
+      return relativeLuminance(p) > .72 ? light : dark;
+    }
+    function validate(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Ожидался JSON-объект.');
+      if (data.schema_version !== '1.0') throw new Error(`Неподдерживаемая версия схемы: ${String(data.schema_version ?? 'не указана')}. Требуется 1.0.`);
+      for (const key of ['app','profile','coverage','overview','activity','people','groups','media','language','records','theme']) {
+        if (!data[key] || typeof data[key] !== 'object') throw new Error(`Отсутствует обязательный раздел: ${key}.`);
+      }
+      if (!Number.isInteger(data.app.year) || data.app.year < 2000 || data.app.year > 2100) throw new Error('Поле app.year должно содержать корректный год.');
+      if (!data.overview || !Number.isFinite(data.overview.messages_sent)) throw new Error('Не найдено числовое поле overview.messages_sent.');
+      if (!data.activity || !Array.isArray(data.activity.daily)) throw new Error('Поле activity.daily должно быть массивом.');
+      if (!data.theme.colors || Object.keys(data.theme.colors).length !== 9 || colorKeys.some(key => !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(data.theme.colors[key] || ''))) throw new Error('theme.colors должен содержать ровно девять корректных HEX-цветов.');
+      if (!['complete','partial','unknown'].includes(data.coverage.status)) throw new Error('Неизвестное значение coverage.status.');
+      return data;
+    }
+    function displayName(label, kind, index) {
+      if (isAnonymized) return kind === 'group' ? `Группа ${index+1}` : `Собеседник ${index+1}`;
+      return label || (kind === 'group' ? `Группа ${index+1}` : `Собеседник ${index+1}`);
+    }
+    function setSectionVisible(id, visible) { const el = document.getElementById(id); if (el) el.hidden = !visible; }
+    function metricCard(label,value,index) {
+      return `<article class="metric-card"><span class="metric-index">${String(index).padStart(2,'0')} / 05</span><span class="metric-value">${safe(fmt(value))}</span><span class="metric-label">${safe(label)}</span></article>`;
+    }
+    function renderOverview() {
+      const o = reportData.overview;
+      const metrics = [
+        ['Отправлено сообщений',o.messages_sent],['Получено сообщений',o.messages_received],
+        ['Активные дни',o.active_days],['Уникальные собеседники',o.unique_private_contacts],['Активные диалоги',o.active_private_chats]
+      ];
+      $('#overviewCards').innerHTML = metrics.map((m,i)=>metricCard(m[0],m[1],i+1)).join('');
+      const note = $('#overviewNote');
+      note.innerHTML = 'Показатели относятся к сообщениям, найденным в доступной истории за выбранный год. <strong>Отсутствие данных не приравнивается к нулю.</strong>';
+    }
+    function renderCoverage() {
+      const c = reportData.coverage;
+      if (c.status === 'partial') {
+        $('#coverageHero').hidden = false;
+        $('#coverageHero').textContent = 'Отчёт построен по истории, доступной этому аккаунту на момент сбора. Некоторые периоды могут быть неполными.';
+        $('#finalCoverage').textContent = 'Покрытие · Частичное';
+      } else if (c.status === 'unknown') {
+        $('#coverageHero').hidden = false;
+        $('#coverageHero').textContent = 'Полнота истории не определена. Показатели отражают только найденные данные.';
+        $('#finalCoverage').textContent = 'Покрытие · Не определено';
+      } else {
+        $('#finalCoverage').textContent = 'Покрытие · Полное';
+      }
+      if (Array.isArray(c.warnings) && c.warnings.length) {
+        const note = document.createElement('div'); note.className='note';
+        note.textContent = c.warnings.join(' · ');
+        $('#overviewNote').after(note);
+      }
+    }
+    function renderHeatmap() {
+      const year = reportData.app.year;
+      const daily = reportData.activity.daily || [];
+      if (!daily.length) return;
+      const map = new Map(daily.map(d=>[d.date,d]));
+      const start = new Date(year,0,1);
+      const end = new Date(year,11,31);
+      const totalDays = Math.round((end-start)/86400000)+1;
+      const offset = (start.getDay()+6)%7;
+      const days = [];
+      let max = 0;
+      for (let i=0;i<totalDays;i++) {
+        const d = new Date(year,0,1+i);
+        const key = `${year}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const record = map.get(key);
+        const covered = !!record && record.covered === true;
+        const sent = record && Number.isFinite(record.sent) ? record.sent : 0;
+        if (covered) max = Math.max(max,sent);
+        days.push({key,record,covered,sent,weekday:(d.getDay()+6)%7,week:Math.floor((offset+i)/7),month:d.getMonth()});
+      }
+      const grid = $('#heatmapGrid'); grid.innerHTML='';
+      for (const day of days) {
+        const level = !day.covered || !max || day.sent===0 ? 0 : day.sent <= max*.25 ? 1 : day.sent <= max*.5 ? 2 : day.sent <= max*.75 ? 3 : 4;
+        const cell = document.createElement('button');
+        cell.type='button'; cell.className='heat-cell'+(!day.covered?' uncovered':'');
+        cell.dataset.level=String(level);
+        cell.style.gridColumn=String(day.week+1); cell.style.gridRow=String(day.weekday+1);
+        const dateText=fmtDate(day.key,{day:'numeric',month:'long'});
+        const description = day.covered ? `${dateText}: ${fmt(day.sent)} отправленных сообщений` : `${dateText}: нет полного покрытия данных`;
+        cell.title=description; cell.setAttribute('aria-label',description);
+        grid.appendChild(cell);
+      }
+      const monthEl=$('#heatmapMonths');
+      const weekCount=Math.ceil((offset+totalDays)/7);
+      monthEl.style.gridTemplateColumns=`repeat(${weekCount}, 11px)`;
+      monthEl.style.columnGap='4px';
+      monthEl.style.width='max-content';
+      monthEl.innerHTML=monthNames.map((m,i)=>{
+        const firstDay=new Date(year,i,1);
+        const dayOffset=Math.round((firstDay-start)/86400000);
+        const week=Math.floor((offset+dayOffset)/7)+1;
+        return `<span style="grid-column:${week}">${m}</span>`;
+      }).join('');
+      setSectionVisible('heatmap',true);
+    }
+    function renderBarChart(targetId, items, labelFn, valueFn, maxItems = 24) {
+      const target=$('#'+targetId);
+      if (!Array.isArray(items) || !items.length) return false;
+      const rows=items.slice(0,maxItems);
+      const max=Math.max(1,...rows.map(valueFn));
+      target.innerHTML=rows.map(item=>{
+        const value=valueFn(item); const width=value>0?Math.max(1,value/max*100):0;
+        return `<div class="chart-row"><span class="chart-label" title="${safe(labelFn(item))}">${safe(labelFn(item))}</span><div class="chart-track" aria-hidden="true"><div class="chart-fill" style="width:${width}%"></div></div><strong class="chart-value">${safe(fmt(value))}</strong></div>`;
+      }).join('');
+      return true;
+    }
+    function renderActivity() {
+      const a=reportData.activity;
+      const months=Array.isArray(a.monthly)?a.monthly:[];
+      const hours=Array.isArray(a.by_hour)?a.by_hour:[];
+      const weekdays=Array.isArray(a.by_weekday)?a.by_weekday:[];
+      let visible=false;
+      if (renderBarChart('monthlyChart',months,m=>monthNames[Number(String(m.month).slice(5,7))-1] || m.month,m=>m.sent,12)) { $('#monthlyPanel').hidden=false; visible=true; }
+      if (renderBarChart('hourChart',hours,h=>fmtHour(h.hour),h=>h.sent,24)) { $('#hourPanel').hidden=false; visible=true; }
+      if (weekdays.length) {
+        const sorted=[...weekdays].sort((x,y)=>x.weekday-y.weekday);
+        $('#weekdayChart').innerHTML=sorted.map(d=>`<div class="weekday-cell"><span>${weekdayNames[d.weekday-1]||'—'}</span><strong>${safe(fmt(d.sent))}</strong></div>`).join('');
+        $('#weekdayPanel').hidden=false; visible=true;
+      }
+      const rec=a.records||{}; const kpis=[];
+      if (rec.most_active_day) kpis.push([fmt(rec.most_active_day.sent),`сообщений · ${fmtDate(rec.most_active_day.date,{day:'numeric',month:'short'})}`]);
+      if (rec.most_active_hour) kpis.push([fmtHour(rec.most_active_hour.hour),`самый активный час · ${fmt(rec.most_active_hour.sent)} сообщений`]);
+      if (Number.isFinite(rec.longest_active_streak_days)) kpis.push([`${fmt(rec.longest_active_streak_days)} дн.`, 'самая длинная серия активности']);
+      if (kpis.length) {
+        $('#activityKpis').innerHTML=kpis.map(k=>`<div class="mini-kpi"><strong>${safe(k[0])}</strong><span>${safe(k[1])}</span></div>`).join('');
+        $('#activityRecordsPanel').hidden=false; visible=true;
+      }
+      setSectionVisible('activity',visible);
+    }
+    function personRow(person,index) {
+      const sent=Number(person.sent)||0, received=Number(person.received)||0, total=Number(person.total)||0;
+      return `<div class="rank-item"><span class="rank-number">${String(index+1).padStart(2,'0')}</span><span class="rank-name" title="${safe(displayName(person.label,'person',index))}">${safe(displayName(person.label,'person',index))}</span><span class="rank-detail">${safe(fmt(total))} · ↗ ${safe(fmt(sent))} / ↙ ${safe(fmt(received))}</span></div>`;
+    }
+    function renderPeople() {
+      const contacts=Array.isArray(reportData.people.top_contacts)?reportData.people.top_contacts.slice().sort((a,b)=>(b.total||0)-(a.total||0)):[];
+      if (!contacts.length) return;
+      const top=contacts[0], total=Number(top.total)||0, sent=Number(top.sent)||0, received=Number(top.received)||0;
+      $('#topPerson').hidden=false;
+      $('#topPerson').innerHTML=`<div><div class="spotlight-label">Главный собеседник года</div><h3 class="spotlight-name">${safe(displayName(top.label,'person',0))}</h3><div class="spotlight-total">${safe(fmt(total))} сообщений в диалоге</div></div><div><div class="split-bar" aria-label="Исходящие и входящие сообщения"><span class="split-sent" style="width:${total?sent/total*100:0}%"></span><span class="split-received" style="width:${total?received/total*100:0}%"></span></div><div class="legend-row"><span><i class="legend-dot"></i>Ты отправил: ${safe(fmt(sent))}</span><span><i class="legend-dot received"></i>Тебе отправили: ${safe(fmt(received))}</span></div></div>`;
+      $('#peopleRank').innerHTML=contacts.slice(0,5).map(personRow).join('');
+      $('#peopleRankPanel').hidden=false;
+      setSectionVisible('people',true);
+    }
+    function renderGroups() {
+      const groups=Array.isArray(reportData.groups.top_groups)?reportData.groups.top_groups.slice().sort((a,b)=>(b.user_messages||0)-(a.user_messages||0)):[];
+      const active=reportData.groups.active_count;
+      if (!groups.length && !(Number.isFinite(active)&&active>0)) return;
+      const list=groups.slice(0,5);
+      if (!list.length && Number.isFinite(active) && active>0) {
+        $('#groupGrid').innerHTML=`<article class="list-card group-card"><div class="section-kicker">Сообщества</div><div class="group-count">${safe(fmt(active))}</div><div class="group-label">активных групп за год</div></article>`;
+        setSectionVisible('groups',true);
+        return;
+      }
+      $('#groupGrid').innerHTML=list.map((g,i)=>{
+        const user=Number(g.user_messages)||0, all=Number.isFinite(g.total_messages)?g.total_messages:null;
+        const share=all!==null&&all>0?user/all*100:null;
+        return `<article class="list-card group-card"><div class="section-kicker">Группа ${String(i+1).padStart(2,'0')}</div><p class="group-name">${safe(displayName(g.label,'group',i))}</p><div class="group-count">${safe(fmt(user))}</div><div class="group-label">твоих отправленных сообщений</div>${all!==null?`<div class="group-share"><div class="chart-track"><div class="chart-fill" style="width:${clamp(share||0,0,100)}%"></div></div><span>${safe(fmt(all))} всего в группе</span></div>`:''}</article>`;
+      }).join('');
+      if (Number.isFinite(active)&&active>0) {
+        const summary=document.createElement('div'); summary.className='note'; summary.textContent=`Активных групп за год: ${fmt(active)}.`; $('#groupGrid').before(summary);
+      }
+      setSectionVisible('groups',true);
+    }
+    function renderMedia() {
+      const media=reportData.media;
+      const available=mediaTypes.filter(([key])=>Number.isFinite(media[key])&&media[key]>0);
+      if (!available.length && !(Number.isFinite(media.voice_duration_seconds) && media.voice_duration_seconds>0)) return;
+      $('#mediaGrid').innerHTML=available.map(([key,label,icon])=>`<article class="media-card"><span class="media-icon" aria-hidden="true">${safe(icon)}</span><div class="media-count">${safe(fmt(media[key]))}</div><div class="media-label">${safe(label)}</div></article>`).join('');
+      if (media.voice_messages>0 && media.voice_duration_seconds===null) $('#voiceNote').hidden=false;
+      if (Number.isFinite(media.voice_duration_seconds) && media.voice_duration_seconds>0) {
+        const seconds=media.voice_duration_seconds; const hours=Math.floor(seconds/3600); const minutes=Math.floor((seconds%3600)/60);
+        const card=document.createElement('article'); card.className='media-card';
+        card.innerHTML=`<span class="media-icon" aria-hidden="true">◷</span><div class="media-count">${hours?`${fmt(hours)} ч`:''}${hours&&minutes?' ':''}${minutes?`${fmt(minutes)} мин`:''}${!hours&&!minutes?`${fmt(seconds)} сек`:''}</div><div class="media-label">Длительность голосовых</div>`;
+        $('#mediaGrid').appendChild(card);
+      }
+      setSectionVisible('media',true);
+    }
+    function renderLanguage() {
+      const emojis=Array.isArray(reportData.language.top_emojis)?reportData.language.top_emojis.slice(0,5):[];
+      if (!emojis.length) return;
+      $('#emojiGrid').innerHTML=emojis.map((e,i)=>`<article class="emoji-card"><span class="emoji-rank">${String(i+1).padStart(2,'0')} / ТОП</span><span class="emoji-symbol" role="img" aria-label="Эмодзи ${safe(e.emoji)}">${safe(e.emoji)}</span><strong class="emoji-count">${safe(fmt(e.count))}</strong><span class="emoji-rank">использований</span></article>`).join('');
+      setSectionVisible('language',true);
+    }
+    function renderRecords() {
+      const rec=reportData.records||{}; const ar=reportData.activity.records||{}; const cards=[];
+      if (Number.isFinite(rec.max_sent_messages_in_hour)) cards.push([fmt(rec.max_sent_messages_in_hour),'отправленных сообщений за час','Пиковый час']);
+      if (Number.isFinite(ar.longest_active_streak_days)) cards.push([`${fmt(ar.longest_active_streak_days)} дн.`,'самая длинная серия активных дней','Серия активности']);
+      if (ar.most_active_day) cards.push([fmtDate(ar.most_active_day.date,{day:'numeric',month:'long'}),`${fmt(ar.most_active_day.sent)} отправленных сообщений`,'Самый активный день']);
+      if (ar.most_active_hour) cards.push([fmtHour(ar.most_active_hour.hour),`${fmt(ar.most_active_hour.sent)} отправленных сообщений`,'Самый активный час']);
+      if (Number.isFinite(rec.longest_message_characters)) cards.push([fmt(rec.longest_message_characters),'символов · без публикации текста','Самое длинное сообщение']);
+      if (Number.isFinite(rec.longest_conversation_session_messages)) cards.push([fmt(rec.longest_conversation_session_messages),'сообщений в рассчитанной сессии','Самая длинная сессия']);
+      // Remove duplicate longest-message card if both branches are present.
+      const unique=[]; const seen=new Set();
+      for (const card of cards) { const key=card[2]; if (!seen.has(key)) { seen.add(key); unique.push(card); } }
+      if (!unique.length) return;
+      $('#recordsGrid').innerHTML=unique.map((c,i)=>`<article class="record-card"><span class="record-index">${String(i+1).padStart(2,'0')} / РЕКОРД</span><strong class="record-value">${safe(c[0])}</strong><span class="record-label">${safe(c[2])} · ${safe(c[1])}</span></article>`).join('');
+      setSectionVisible('records',true);
+    }
+    function renderFinal() {
+      const year=reportData.app.year;
+      $('#finalYear').textContent=year; $('#reportYear').textContent=year; $('#footerYear').textContent=year;
+      $('#finalSent').textContent=fmt(reportData.overview.messages_sent);
+    }
+    function applyAnonymization(value) {
+      isAnonymized=!!value;
+      const button=$('#privacyToggle');
+      button.setAttribute('aria-pressed',String(isAnonymized));
+      button.querySelector('.button-long').textContent=isAnonymized?'Имена скрыты':'Скрыть имена';
+      button.querySelector('.button-short').textContent=isAnonymized?'Скрыто':'Анонимно';
+      // Re-render only name-bearing sections; no identifying fields are stored elsewhere in this contract.
+      renderPeople(); renderGroups();
+    }
+    function setupThemes() {
+      const select=$('#themeSelect'), picker=$('#customColor');
+      const initial=reportData.theme;
+      baseTheme={...initial.colors};
+      const initialMode=initial.mode==='preset'?initial.palette_id:initial.mode;
+      select.value=['auto','midnight','ocean','sunset','forest','mono','light','custom'].includes(initialMode)?initialMode:'auto';
+      if (initialMode==='custom') picker.value=initial.colors.primary;
+      picker.hidden=select.value!=='custom';
+      setTheme(baseTheme,initial.label||'Авто');
+      select.addEventListener('change',()=>{
+        const value=select.value;
+        picker.hidden=value!=='custom';
+        if (value==='auto') setTheme(baseTheme,initial.label||'Авто');
+        else if (value==='custom') {
+          const colors=customPalette(picker.value); setTheme(colors,'Свой цвет');
+        } else setTheme(palettes[value],value.charAt(0).toUpperCase()+value.slice(1));
+      });
+      picker.addEventListener('input',()=>{ setTheme(customPalette(picker.value),'Свой цвет'); });
+    }
+    function setupControls() {
+      $('#privacyToggle').addEventListener('click',()=>applyAnonymization(!isAnonymized));
+      $('#printButton').addEventListener('click',()=>window.print());
+      applyAnonymization(!!reportData.profile.anonymized);
+    }
+    function setupProgress() {
+      $$('.story-nav a').forEach(link=>{
+        const target=document.querySelector(link.getAttribute('href'));
+        link.hidden=!target || target.hidden;
+      });
+      const update=()=>{
+        const max=document.documentElement.scrollHeight-window.innerHeight;
+        const value=max>0?window.scrollY/max*100:0;
+        $('#progressBar').style.width=`${clamp(value,0,100)}%`;
+      };
+      window.addEventListener('scroll',update,{passive:true});
+      window.addEventListener('resize',update);
+      update();
+    }
+    function init() {
+      const node=$('#year-review-data');
+      const raw=node ? node.textContent.trim() : '';
+      if (!raw || (raw.startsWith('__') && raw.endsWith('__'))) {
+        fail('Шаблон ещё не заполнен','Файл Year-Review.html создан, но Python-приложение ещё не встроило в него статистику.','Ожидается JSON в элементе #year-review-data.');
+        return;
+      }
+      try {
+        reportData=validate(JSON.parse(raw));
+      } catch (error) {
+        fail('Не удалось прочитать данные отчёта','Встроенный JSON некорректен или не соответствует контракту TeleYear 1.0.',error && error.message ? error.message : 'Ошибка разбора JSON.');
+        return;
+      }
+      $('#errorState').hidden=true; $('#appShell').hidden=false;
+      renderCoverage(); renderOverview(); renderHeatmap(); renderActivity(); renderPeople(); renderGroups(); renderMedia(); renderLanguage(); renderRecords(); renderFinal();
+      setupThemes(); setupControls(); setupProgress();
+      if (reportData.coverage.status==='partial' || reportData.coverage.status==='unknown') {
+        $('#overviewNote').textContent='Отчёт построен по доступной истории. Периоды с неполным покрытием нельзя интерпретировать как полный итог.';
+      }
+      if (reportData.overview.messages_sent===0 && reportData.overview.messages_received===0) {
+        const note=document.createElement('div'); note.className='note'; note.textContent=`За ${reportData.app.year} год в доступной истории не найдено сообщений. Разделы без данных скрыты.`; $('#overviewNote').after(note);
+      }
+    }
+    try { init(); }
+    catch (error) { fail('Ошибка отображения отчёта','При построении страницы возникла ошибка. Статистика не была отправлена никуда.',error && error.message ? error.message : 'Неизвестная ошибка.'); }
+  })();
+  </script>
+</body>
+</html>
