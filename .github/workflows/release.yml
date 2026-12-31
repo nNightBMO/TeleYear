@@ -1,0 +1,211 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libasound2-dev libmpv-dev mpv zip
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" flet-cli==0.28.3
+      - name: Inject Telegram app credentials
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          if not api_id or not api_hash:
+              raise SystemExit("Telegram API secrets are not configured")
+          Path("src/teleyear/app_keys.py").write_text(
+              f'API_ID = {int(api_id)}\nAPI_HASH = "{api_hash}"\n',
+              encoding="utf-8",
+          )
+          PY
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Build Linux package
+        run: flet build linux --output dist/linux
+      - name: Archive Linux build
+        run: tar -czf TeleYear-Linux-x86_64.tar.gz -C dist/linux .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeleYear-Linux-x86_64
+          path: TeleYear-Linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  build-windows:
+    runs-on: windows-latest
+    env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" flet-cli==0.28.3
+      - name: Inject Telegram app credentials
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          if not api_id or not api_hash:
+              raise SystemExit("Telegram API secrets are not configured")
+          Path("src/teleyear/app_keys.py").write_text(
+              f'API_ID = {int(api_id)}\nAPI_HASH = "{api_hash}"\n',
+              encoding="utf-8",
+          )
+          PY
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Build Windows package
+        run: flet build windows --output dist/windows
+      - name: Archive Windows build
+        shell: pwsh
+        run: Compress-Archive -Path dist/windows/* -DestinationPath TeleYear-Windows-x64.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeleYear-Windows-x64
+          path: TeleYear-Windows-x64.zip
+          if-no-files-found: error
+
+  build-macos:
+    runs-on: macos-latest
+    env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" flet-cli==0.28.3
+      - name: Inject Telegram app credentials
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          if not api_id or not api_hash:
+              raise SystemExit("Telegram API secrets are not configured")
+          Path("src/teleyear/app_keys.py").write_text(
+              f'API_ID = {int(api_id)}\nAPI_HASH = "{api_hash}"\n',
+              encoding="utf-8",
+          )
+          PY
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Build macOS package
+        run: flet build macos --output dist/macos
+      - name: Archive macOS build
+        run: |
+          APP=$(find dist/macos -maxdepth 2 -name "*.app" | head -n 1)
+          test -n "$APP"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" TeleYear-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeleYear-macOS
+          path: TeleYear-macOS.zip
+          if-no-files-found: error
+
+  build-android:
+    runs-on: ubuntu-latest
+    env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Android build helper tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip zip
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" flet-cli==0.28.3
+      - name: Inject Telegram app credentials
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          if not api_id or not api_hash:
+              raise SystemExit("Telegram API secrets are not configured")
+          Path("src/teleyear/app_keys.py").write_text(
+              f'API_ID = {int(api_id)}\nAPI_HASH = "{api_hash}"\n',
+              encoding="utf-8",
+          )
+          PY
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Build Android APK
+        run: flet build apk --output dist/apk
+      - name: Collect APK
+        run: |
+          APK=$(find dist/apk -name "*.apk" | head -n 1)
+          test -n "$APK"
+          cp "$APK" TeleYear-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeleYear-Android-apk
+          path: TeleYear-Android.apk
+          if-no-files-found: error
+
+  release:
+    needs: [build-linux, build-windows, build-macos, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -lh release
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" release/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "TeleYear $GITHUB_REF_NAME" \
+              --notes "Готовые сборки TeleYear для Windows, macOS, Linux и Android (APK)."
+          fi

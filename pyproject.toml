@@ -1,6 +1,7 @@
 [project]
 name = "teleyear"
 version = "0.1.0"
+description = "Личные итоги года в Telegram: локальный отчёт без отправки данных наружу"
 requires-python = ">=3.12"
 dependencies = ["telethon>=1.36,<2", "emoji>=2.10,<3", "tzdata", "flet==0.28.3", "jsonschema>=4.21,<5"]
 [project.optional-dependencies]
@@ -14,5 +15,12 @@ where = ["src"]
 pythonpath = ["src"]
 [tool.setuptools.package-data]
 teleyear = ["schema.json"]
+[tool.flet]
+org = "io.github.nnightbmo"
+product = "TeleYear"
+company = "nNight"
+copyright = "Copyright © 2026 nNight"
+bundle_id = "io.github.nnightbmo.teleyear"
+
 [tool.flet.app]
 path = "src"

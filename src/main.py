@@ -7,7 +7,7 @@ from telethon import TelegramClient, errors
 
 from teleyear.app_keys import API_HASH, API_ID
 from teleyear.collector import collect
-from teleyear.core import PALETTES, apply_palette, build_report, year_bounds
+from teleyear.core import PALETTES, apply_palette, build_report, local_timezone, year_bounds
 from teleyear.html_generator import generate, validate
 
 DATA = Path(os.getenv("FLET_APP_STORAGE_DATA") or Path.home() / ".teleyear")
@@ -101,7 +101,8 @@ def main(page: ft.Page):
     # --- настройки и сбор ---
     def settings():
         year = ft.TextField(label="Год", value=str(date.today().year))
-        tz = ft.TextField(label="Часовой пояс", hint_text="Например, Asia/Tashkent")
+        tz = ft.TextField(label="Часовой пояс", value=local_timezone(),
+                          hint_text="Например, Europe/Moscow")
         anonymous = ft.Switch(label="Скрыть имена", value=True)
         palette = ft.Dropdown(label="Тема", value="auto", options=[
             ft.dropdown.Option(k) for k in ("auto", *PALETTES, "custom")])

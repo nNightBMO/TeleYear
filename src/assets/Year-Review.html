@@ -571,7 +571,7 @@
     }
     function validate(data) {
       if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Ожидался JSON-объект.');
-      if (data.schema_version !== '1.0') throw new Error(`Неподдерживаемая версия схемы: ${String(data.schema_version ?? 'не указана')}. Требуется 1.0.`);
+      if (data.schema_version !== '1.1') throw new Error(`Неподдерживаемая версия схемы: ${String(data.schema_version ?? 'не указана')}. Требуется 1.0.`);
       for (const key of ['app','profile','coverage','overview','activity','people','groups','media','language','records','theme']) {
         if (!data[key] || typeof data[key] !== 'object') throw new Error(`Отсутствует обязательный раздел: ${key}.`);
       }

@@ -10,3 +10,4 @@ dist/
 TeleYear.zip
 export/
 *.session
+.DS_Store

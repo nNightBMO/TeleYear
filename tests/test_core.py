@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 import pytest
-from teleyear.core import PrivateStats, apply_palette, build_report, classify
+from teleyear.core import (PrivateStats, apply_palette, build_report, classify,
+                           local_timezone, normalize_timezone, year_bounds)
 from teleyear.html_generator import generate, validate
 
 def test_classify():
@@ -28,6 +29,16 @@ def test_html_escaping(tmp_path):
     t.write_text("none", encoding="utf-8")
     with pytest.raises(ValueError):
         generate({}, t, tmp_path / "o.html")
+
+def test_timezone_validation_and_default():
+    assert normalize_timezone(" UTC ") == "UTC"
+    assert normalize_timezone("Europe/Moscow") == "Europe/Moscow"
+    with pytest.raises(ValueError, match="часовой пояс"):
+        normalize_timezone("")
+    with pytest.raises(ValueError, match="Неизвестный часовой пояс"):
+        normalize_timezone("Неправильный/Пояс")
+    assert local_timezone()
+    year_bounds(2024, local_timezone())
 
 def test_schema():
     keys = ["private_dialogs_scanned", "private_dialogs_failed", "group_dialogs_scanned",

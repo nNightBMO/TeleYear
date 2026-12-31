@@ -1,8 +1,10 @@
 """Классификация диалогов и потоковая аналитика (без Telethon и UI)."""
 import colorsys
+import os
 from collections import Counter
 from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
+from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import emoji
 
@@ -22,13 +24,50 @@ def classify(entity, me_id):
         return "group" if entity.megagroup else "unknown"
     return "unknown"
 
+def normalize_timezone(tz):
+    key = (tz or "").strip()
+    if not key:
+        raise ValueError("Не указан часовой пояс. Например: Europe/Moscow, Asia/Tashkent или UTC")
+    try:
+        ZoneInfo(key)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise ValueError(
+            f"Неизвестный часовой пояс «{key}». Пример: Europe/Moscow, Asia/Tashkent или UTC"
+        ) from None
+    return key
+
+def local_timezone():
+    candidates = []
+    env_tz = (os.environ.get("TZ") or "").strip().lstrip(":")
+    if env_tz:
+        candidates.append(env_tz)
+    try:
+        resolved = Path("/etc/localtime").resolve()
+        parts = resolved.parts
+        if "zoneinfo" in parts:
+            idx = parts.index("zoneinfo")
+            if idx + 1 < len(parts):
+                candidates.append("/".join(parts[idx + 1:]))
+    except OSError:
+        pass
+    local = datetime.now().astimezone().tzinfo
+    key = getattr(local, "key", None)
+    if key:
+        candidates.append(key)
+    for candidate in candidates:
+        try:
+            return normalize_timezone(candidate)
+        except ValueError:
+            continue
+    return "UTC"
+
 def year_bounds(year, tz):
-    z = ZoneInfo(tz)
+    z = ZoneInfo(normalize_timezone(tz))
     return datetime(year, 1, 1, tzinfo=z), datetime(year + 1, 1, 1, tzinfo=z)
 
 class PrivateStats:
     def __init__(self, tz):
-        self.tz = ZoneInfo(tz)
+        self.tz = ZoneInfo(normalize_timezone(tz))
         self.sent, self.received = Counter(), Counter()  # по датам
         self.hours, self.emojis, self.media = Counter(), Counter(), Counter()
         self.people = {}  # peer -> [name, sent, received]
