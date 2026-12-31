@@ -5,12 +5,13 @@ from pathlib import Path
 import flet as ft
 from telethon import TelegramClient, errors
 
+from teleyear.app_keys import API_HASH, API_ID
 from teleyear.collector import collect
 from teleyear.core import PALETTES, apply_palette, build_report, year_bounds
 from teleyear.html_generator import generate, validate
 
 DATA = Path(os.getenv("FLET_APP_STORAGE_DATA") or Path.home() / ".teleyear")
-CREDS, SESSION = DATA / "credentials.json", DATA / "session"
+SESSION = DATA / "session"
 TEMPLATE = Path(__file__).parent / "assets" / "Year-Review.html"
 
 def main(page: ft.Page):
@@ -44,39 +45,27 @@ def main(page: ft.Page):
             page.update()
         return ft.FilledButton(label, on_click=click)
 
-    # --- ключи ---
-    def credentials():
-        saved = json.loads(CREDS.read_text()) if CREDS.exists() else {}
-        api_id = ft.TextField(label="API ID", value=str(saved.get("id", "")))
-        api_hash = ft.TextField(label="API Hash", value=saved.get("hash", ""),
-                                password=True, can_reveal_password=True)
-
-        async def connect():
-            number, key = int(api_id.value), api_hash.value.strip()
-            if not key:
-                raise ValueError("Введите API Hash")
-            client = TelegramClient(str(SESSION), number, key, flood_sleep_threshold=3600)
+    # --- старт ---
+    def welcome():
+        async def start():
+            if not API_ID or not API_HASH:
+                raise ValueError("Сборка без ключа приложения, обратитесь к разработчику")
+            client = TelegramClient(str(SESSION), API_ID, API_HASH,
+                                    flood_sleep_threshold=3600)
             await client.connect()
-            CREDS.write_text(json.dumps({"id": number, "hash": key}))
-            os.chmod(CREDS, 0o600)
             state["client"] = client
             if await client.is_user_authorized():
                 settings()
             else:
                 phone_step()
 
-        async def forget():
-            CREDS.unlink(missing_ok=True)
-            credentials()
-
-        show(ft.Text("Подключение Telegram", size=24),
-             ft.Text("Получите свои ключи на https://my.telegram.org/apps", selectable=True),
-             api_id, api_hash, button("Подключить Telegram", connect),
-             button("Удалить сохранённые ключи", forget))
+        show(ft.Text("TeleYear", size=28),
+             ft.Text("Ваши итоги года в Telegram. Всё считается на вашем устройстве."),
+             button("Войти по номеру телефона", start))
 
     # --- вход ---
     def phone_step():
-        phone = ft.TextField(label="Телефон с кодом страны")
+        phone = ft.TextField(label="Номер телефона", hint_text="+998 90 123 45 67")
 
         async def send():
             state["phone"] = phone.value.strip()
@@ -149,7 +138,7 @@ def main(page: ft.Page):
         async def logout():
             await state["client"].log_out()
             state["client"] = None
-            credentials()
+            welcome()
 
         show(ft.Text("Настройки отчёта", size=24), year, tz, anonymous, palette, color,
              button("Собрать итоги", run), button("Выйти из аккаунта", logout))
@@ -182,6 +171,6 @@ def main(page: ft.Page):
              ft.Text(f"Файл: {path}", selectable=True),
              button("Открыть отчёт", open_report), button("Новый отчёт", back))
 
-    credentials()
+    welcome()
 
 ft.app(target=main)
