@@ -155,6 +155,7 @@ jobs:
     env:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -185,17 +186,43 @@ jobs:
           PY
       - name: Run tests
         run: python -m pytest -q
-      - name: Build Android APK
-        run: flet build apk --output dist/apk
-      - name: Collect APK
+      - name: Decode Android release keystore
+        shell: bash
         run: |
-          APK=$(find dist/apk -name "*.apk" | head -n 1)
-          test -n "$APK"
-          cp "$APK" TeleYear-Android.apk
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 secret is not configured" >&2
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/teleyear-release.jks"
+      - name: Build Android APK (universal)
+        env:
+          FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          flet build apk --output dist/apk-universal \
+            --build-number "$GITHUB_RUN_NUMBER" \
+            --android-signing-key-store "$RUNNER_TEMP/teleyear-release.jks" \
+            --android-signing-key-alias teleyear
+      - name: Build Android APKs per ABI
+        env:
+          FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          flet build apk --output dist/apk-split --split-per-abi \
+            --build-number "$GITHUB_RUN_NUMBER" \
+            --android-signing-key-store "$RUNNER_TEMP/teleyear-release.jks" \
+            --android-signing-key-alias teleyear
+      - name: Collect APKs
+        run: |
+          cp "$(find dist/apk-universal -name '*.apk' | head -n 1)" TeleYear-Android.apk
+          cp "$(find dist/apk-split -name '*arm64-v8a*.apk' | head -n 1)" TeleYear-Android-arm64-v8a.apk
+          cp "$(find dist/apk-split -name '*armeabi-v7a*.apk' | head -n 1)" TeleYear-Android-armeabi-v7a.apk
+          cp "$(find dist/apk-split -name '*x86_64*.apk' | head -n 1)" TeleYear-Android-x86_64.apk
+          ls -lh TeleYear-Android*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: TeleYear-Android-apk
-          path: TeleYear-Android.apk
+          path: TeleYear-Android*.apk
           if-no-files-found: error
 
   release:
@@ -211,11 +238,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -lh release
+          (cd release && sha256sum * > SHA256SUMS.txt)
+          NOTES="Готовые сборки TeleYear для Windows, macOS, Linux и Android (APK).
+
+Android APK:
+- TeleYear-Android.apk — универсальный (arm64-v8a, armeabi-v7a, x86_64);
+- TeleYear-Android-arm64-v8a.apk — для современных 64-битных телефонов (рекомендуется, меньший размер);
+- TeleYear-Android-armeabi-v7a.apk — для старых 32-битных устройств;
+- TeleYear-Android-x86_64.apk — для эмуляторов.
+
+Если APK не устанавливается, скачайте вариант под архитектуру устройства (arm64-v8a) и разрешите установку из неизвестных источников. Контрольные суммы — в SHA256SUMS.txt."
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "$GITHUB_REF_NAME" release/* \
               --repo "$GITHUB_REPOSITORY" \
               --title "TeleYear $GITHUB_REF_NAME" \
-              --notes "Готовые сборки TeleYear для Windows, macOS, Linux и Android (APK)."
+              --notes "$NOTES"
           fi
