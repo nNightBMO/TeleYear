@@ -239,20 +239,22 @@ jobs:
         run: |
           ls -lh release
           (cd release && sha256sum * > SHA256SUMS.txt)
-          NOTES="Готовые сборки TeleYear для Windows, macOS, Linux и Android (APK).
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          Готовые сборки TeleYear для Windows, macOS, Linux и Android (APK).
 
-Android APK:
-- TeleYear-Android.apk — универсальный (arm64-v8a, armeabi-v7a, x86_64);
-- TeleYear-Android-arm64-v8a.apk — для современных 64-битных телефонов (рекомендуется, меньший размер);
-- TeleYear-Android-armeabi-v7a.apk — для старых 32-битных устройств;
-- TeleYear-Android-x86_64.apk — для эмуляторов.
+          Android APK:
+          - TeleYear-Android.apk — универсальный (arm64-v8a, armeabi-v7a, x86_64);
+          - TeleYear-Android-arm64-v8a.apk — для современных 64-битных телефонов (рекомендуется, меньший размер);
+          - TeleYear-Android-armeabi-v7a.apk — для старых 32-битных устройств;
+          - TeleYear-Android-x86_64.apk — для эмуляторов.
 
-Если APK не устанавливается, скачайте вариант под архитектуру устройства (arm64-v8a) и разрешите установку из неизвестных источников. Контрольные суммы — в SHA256SUMS.txt."
+          Если APK не устанавливается, скачайте вариант под архитектуру устройства (arm64-v8a) и разрешите установку из неизвестных источников. Контрольные суммы — в SHA256SUMS.txt.
+          EOF
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "$GITHUB_REF_NAME" release/* \
               --repo "$GITHUB_REPOSITORY" \
               --title "TeleYear $GITHUB_REF_NAME" \
-              --notes "$NOTES"
+              --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
