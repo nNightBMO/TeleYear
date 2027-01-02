@@ -1,4 +1,4 @@
-import asyncio, json, os, webbrowser
+import asyncio, json, os
 from datetime import date
 from pathlib import Path
 
@@ -9,6 +9,7 @@ from teleyear.app_keys import API_HASH, API_ID
 from teleyear.collector import collect
 from teleyear.core import PALETTES, apply_palette, build_report, local_timezone, year_bounds
 from teleyear.html_generator import generate, validate
+from teleyear.storage import REPORT_NAME, open_saved_report, save_report
 
 DATA = Path(os.getenv("FLET_APP_STORAGE_DATA") or Path.home() / ".teleyear")
 SESSION = DATA / "session"
@@ -145,31 +146,36 @@ def main(page: ft.Page):
              button("Собрать итоги", run), button("Выйти из аккаунта", logout))
 
     def result(data):
-        folder = Path.home() / "Documents" / "TeleYear"
-        try:
-            folder.mkdir(parents=True, exist_ok=True)
-        except OSError:
-            folder = DATA / "export"
-            folder.mkdir(exist_ok=True)
+        staging_dir = DATA / "export"
+        staging_dir.mkdir(parents=True, exist_ok=True)
         if TEMPLATE.exists():
-            path = Path(generate(data, TEMPLATE, folder / "Year-Review.html"))
+            staging = Path(generate(data, TEMPLATE, staging_dir / REPORT_NAME))
         else:
-            path = folder / "report.json"
-            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            staging = staging_dir / "report.json"
+            staging.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+        saved = save_report(staging, data_dir=DATA)
+        if saved.local_path is None or saved.local_path.resolve() != staging.resolve():
+            try:
+                staging.unlink()
+            except OSError:
+                pass
 
         async def open_report():
-            webbrowser.open(path.resolve().as_uri())
+            open_saved_report(saved)
 
         async def back():
             settings()
 
         o = data["overview"]
         partial = data["coverage"]["status"] != "complete"
+        label = ("Не удалось сохранить в Загрузки. Файл сохранён в:"
+                 if saved.fallback else "Файл сохранён в Загрузки:")
         show(ft.Text("Готово", size=24),
              ft.Text(f"Отправлено: {o['messages_sent']}\nПолучено: {o['messages_received']}\n"
                      f"Активных дней: {o['active_days']}"),
              ft.Text("Внимание: часть истории не прочитана" if partial else ""),
-             ft.Text(f"Файл: {path}", selectable=True),
+             ft.Text(f"{label}\n{saved.display_path}", selectable=True),
              button("Открыть отчёт", open_report), button("Новый отчёт", back))
 
     welcome()

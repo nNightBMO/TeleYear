@@ -1,6 +1,6 @@
 [project]
 name = "teleyear"
-version = "0.1.1"
+version = "0.1.2"
 description = "Личные итоги года в Telegram: локальный отчёт без отправки данных наружу"
 requires-python = ">=3.12"
 dependencies = ["telethon==1.46.0", "emoji==2.16.0", "tzdata", "flet==0.28.3"]
@@ -27,3 +27,10 @@ source_packages = ["pyaes"]
 
 [tool.flet.app]
 path = "src"
+
+[tool.flet.android]
+# pyjnius позволяет записывать отчёт в общедоступную папку Downloads
+# через MediaStore без запроса разрешений на доступ ко всем файлам.
+dependencies = ["pyjnius==1.9.0"]
+# x86 не используется Flutter-плагином serious_python и не имеет wheel pyjnius.
+target_arch = ["arm64-v8a", "armeabi-v7a", "x86_64"]
