@@ -160,3 +160,63 @@ def test_collect_reports_progress_inside_large_dialog(monkeypatch):
     assert group_events[0] == 0
     assert max(group_events) == 120
     assert len(set(group_events)) > 2
+
+
+def test_flood_wait_can_be_cancelled():
+    async def scenario():
+        cancel = asyncio.Event()
+        ticks = []
+
+        def on_tick(remaining):
+            ticks.append(remaining)
+            cancel.set()
+
+        try:
+            await collector._flood_wait(60, cancel, on_tick)
+        except asyncio.CancelledError:
+            return ticks
+        raise AssertionError("ожидание не было отменено")
+
+    ticks = asyncio.run(scenario())
+    assert ticks and ticks[0] <= 60
+
+
+def test_collect_retries_after_network_timeout(monkeypatch):
+    class FlakyClient(FakeClient):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.timeout_left = 1
+
+        def iter_messages(self, entity, offset_date=None, offset_id=0):
+            if self.timeout_left:
+                self.timeout_left -= 1
+
+                class FailIt:
+                    def __aiter__(self):
+                        return self
+
+                    async def __anext__(self):
+                        raise asyncio.TimeoutError
+
+                return FailIt()
+            return super().iter_messages(
+                entity, offset_date=offset_date, offset_id=offset_id
+            )
+
+    private = User(id=10, is_self=False, bot=False)
+    client = FlakyClient(
+        [Dialog(id=10, name="Аня", entity=private)],
+        {10: [message(1, 1, out=True), message(2, 2, out=False)]},
+    )
+    monkeypatch.setattr(collector, "RETRY_DELAY", 0)
+    events = []
+    cancel = asyncio.Event()
+
+    def progress(kind, i, total, messages, note=None):
+        events.append((kind, i, total, messages, note))
+
+    _, _, cov, _ = asyncio.run(collect(client, 2024, "UTC", progress, cancel))
+
+    assert cov["status"] == "complete"
+    assert cov["private_messages_in_year"] == 2
+    assert any(note and "Сеть не отвечает" in note for *_, note in events)

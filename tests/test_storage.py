@@ -109,3 +109,30 @@ def test_android_open_falls_back_to_local_server(tmp_path, monkeypatch):
     open_saved_report(saved, android_launcher=opened.append)
 
     assert opened == ["http://127.0.0.1:9999/report"]
+
+
+def test_local_server_serves_only_secret_report_url(tmp_path):
+    import urllib.error
+    import urllib.request
+
+    from teleyear.storage import _ANDROID_VIEW_SERVERS, _serve_local_report
+
+    src = tmp_path / "Year-Review.html"
+    src.write_text("<html>secret</html>", encoding="utf-8")
+    url = _serve_local_report(src)
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            assert response.status == 200
+            assert response.read() == b"<html>secret</html>"
+        bad = url.rsplit("/", 1)[0] + "/wrong"
+        try:
+            urllib.request.urlopen(bad, timeout=5)
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 404
+        else:
+            raise AssertionError("посторонний URL должен возвращать 404")
+    finally:
+        for server in list(_ANDROID_VIEW_SERVERS):
+            server.shutdown()
+            server.server_close()
+        _ANDROID_VIEW_SERVERS.clear()

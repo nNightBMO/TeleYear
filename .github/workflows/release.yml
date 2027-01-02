@@ -198,20 +198,55 @@ jobs:
         env:
           FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PIP_RETRIES: "10"
+          PIP_TIMEOUT: "60"
         run: |
-          flet build apk --output dist/apk-universal \
-            --build-number "$GITHUB_RUN_NUMBER" \
-            --android-signing-key-store "$RUNNER_TEMP/teleyear-release.jks" \
-            --android-signing-key-alias teleyear
+          for attempt in 1 2 3; do
+            rm -rf dist/apk-universal
+            if flet build apk --output dist/apk-universal \
+                --build-number "$GITHUB_RUN_NUMBER" \
+                --android-signing-key-store "$RUNNER_TEMP/teleyear-release.jks" \
+                --android-signing-key-alias teleyear; then
+              APK=$(find dist/apk-universal -name '*.apk' | head -n 1)
+              if [ -n "$APK" ] && python scripts/verify_apk.py "$APK" \
+                  --abis arm64-v8a armeabi-v7a x86_64; then
+                exit 0
+              fi
+            fi
+            echo "Сборка universal APK не прошла проверку (попытка $attempt), повторяем..." >&2
+            rm -rf build/.hash/package build/site-packages
+          done
+          echo "Не удалось собрать universal APK со всеми зависимостями" >&2
+          exit 1
       - name: Build Android APKs per ABI
         env:
           FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           FLET_ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PIP_RETRIES: "10"
+          PIP_TIMEOUT: "60"
         run: |
-          flet build apk --output dist/apk-split --split-per-abi \
-            --build-number "$GITHUB_RUN_NUMBER" \
-            --android-signing-key-store "$RUNNER_TEMP/teleyear-release.jks" \
-            --android-signing-key-alias teleyear
+          for attempt in 1 2 3; do
+            rm -rf dist/apk-split
+            if flet build apk --output dist/apk-split --split-per-abi \
+                --build-number "$GITHUB_RUN_NUMBER" \
+                --android-signing-key-store "$RUNNER_TEMP/teleyear-release.jks" \
+                --android-signing-key-alias teleyear; then
+              ok=1
+              for abi in arm64-v8a armeabi-v7a x86_64; do
+                APK=$(find dist/apk-split -name "*${abi}*.apk" | head -n 1)
+                if [ -z "$APK" ] || ! python scripts/verify_apk.py "$APK" --abis "$abi"; then
+                  ok=0
+                fi
+              done
+              if [ "$ok" = "1" ]; then
+                exit 0
+              fi
+            fi
+            echo "Сборка APK по ABI не прошла проверку (попытка $attempt), повторяем..." >&2
+            rm -rf build/.hash/package build/site-packages
+          done
+          echo "Не удалось собрать APK по ABI со всеми зависимостями" >&2
+          exit 1
       - name: Collect APKs
         run: |
           cp "$(find dist/apk-universal -name '*.apk' | head -n 1)" TeleYear-Android.apk
