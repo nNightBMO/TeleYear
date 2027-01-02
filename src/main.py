@@ -36,7 +36,7 @@ def main(page: ft.Page):
             say("")
             try:
                 await action()
-            except errors.FloodWaitError as x:
+            except errors.FloodError as x:
                 say(f"Telegram просит подождать {x.seconds} с")
             except asyncio.CancelledError:
                 say("Сбор отменён")
@@ -51,8 +51,10 @@ def main(page: ft.Page):
         async def start():
             if not API_ID or not API_HASH:
                 raise ValueError("Сборка без ключа приложения, обратитесь к разработчику")
+            # FloodWait обрабатываем сами в collector.py: с обратным отсчётом,
+            # обновлением прогресса, отменой и докачкой диалога с места паузы.
             client = TelegramClient(str(SESSION), API_ID, API_HASH,
-                                    flood_sleep_threshold=3600)
+                                    flood_sleep_threshold=0)
             await client.connect()
             state["client"] = client
             if await client.is_user_authorized():
@@ -119,9 +121,16 @@ def main(page: ft.Page):
             async def stop():
                 cancel.set()
 
-            def progress(kind, i, total, messages):
-                label = "Личные чаты" if kind == "private" else "Группы"
-                say(f"{label}: {i} из {total}. Сообщений: {messages}")
+            def progress(kind, i, total, messages, note=None):
+                if kind == "list":
+                    text = note or "Загружаем список чатов…"
+                else:
+                    label = "Личные чаты" if kind == "private" else "Группы"
+                    shown = f"{messages:,}".replace(",", " ")
+                    text = f"{label}: {i} из {total}. Сообщений: {shown}"
+                    if note:
+                        text += f"\n{note}"
+                say(text)
 
             client = state["client"]
             show(ft.Text("Собираем итоги…", size=24), ft.ProgressRing(),
@@ -162,7 +171,7 @@ def main(page: ft.Page):
                 pass
 
         async def open_report():
-            open_saved_report(saved)
+            open_saved_report(saved, android_launcher=page.launch_url)
 
         async def back():
             settings()
@@ -171,6 +180,8 @@ def main(page: ft.Page):
         partial = data["coverage"]["status"] != "complete"
         label = ("Не удалось сохранить в Загрузки. Файл сохранён в:"
                  if saved.fallback else "Файл сохранён в Загрузки:")
+        if saved.fallback and saved.error:
+            label += f"\nПричина: {saved.error}"
         show(ft.Text("Готово", size=24),
              ft.Text(f"Отправлено: {o['messages_sent']}\nПолучено: {o['messages_received']}\n"
                      f"Активных дней: {o['active_days']}"),

@@ -61,3 +61,51 @@ def test_open_desktop_uses_browser_uri(tmp_path, monkeypatch):
     open_saved_report(saved)
 
     assert opened == [saved.local_path.resolve().as_uri()]
+
+
+def test_android_fallback_reports_error_reason(tmp_path, monkeypatch):
+    src = tmp_path / "Year-Review.html"
+    src.write_text("<html>report</html>", encoding="utf-8")
+    data_dir = tmp_path / "data"
+
+    def fail_media_store(_source):
+        raise OSError("media boom")
+
+    def fail_direct(_source):
+        raise OSError("direct boom")
+
+    monkeypatch.setattr("teleyear.storage._save_android", fail_media_store)
+    monkeypatch.setattr("teleyear.storage._save_android_direct", fail_direct)
+
+    saved = save_report(src, android=True, data_dir=data_dir)
+
+    assert saved.fallback
+    assert saved.local_path == (data_dir / "export" / "Year-Review.html").resolve()
+    assert "media boom" in saved.error
+    assert "direct boom" in saved.error
+
+
+def test_android_open_falls_back_to_local_server(tmp_path, monkeypatch):
+    from teleyear.storage import SavedReport
+
+    src = tmp_path / "Year-Review.html"
+    src.write_text("<html>ok</html>", encoding="utf-8")
+    saved = SavedReport(
+        display_path="Downloads/TeleYear/Year-Review.html",
+        local_path=src,
+        android_uri=object(),
+    )
+    opened = []
+
+    def fail_uri(*args, **kwargs):
+        raise OSError("viewer failed")
+
+    monkeypatch.setattr("teleyear.storage._android_start_view", fail_uri)
+    monkeypatch.setattr(
+        "teleyear.storage._serve_local_report",
+        lambda path: "http://127.0.0.1:9999/report",
+    )
+
+    open_saved_report(saved, android_launcher=opened.append)
+
+    assert opened == ["http://127.0.0.1:9999/report"]
